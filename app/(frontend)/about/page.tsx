@@ -6,7 +6,9 @@ import { Badge } from '@/ui/Badge';
 import { SectionHeading } from '@/components/sections/SectionHeading';
 import { StatsStrip } from '@/components/sections/StatsStrip';
 import { CTABand } from '@/components/sections/CTABand';
-import { ArrowRight, ShieldCheck, Code2, RefreshCw } from 'lucide-react';
+import { getPayloadClient } from '@/lib/payload';
+import { getIcon } from '@/lib/icons';
+import { ArrowRight } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'About Our Engineering Approach',
@@ -14,25 +16,13 @@ export const metadata: Metadata = {
     'TechCentera builds bespoke AI automation and custom software for mid-market leaders who value code ownership, data privacy, and deterministic reliability.',
 };
 
-const principles = [
-  {
-    icon: Code2,
-    title: 'Code Ownership Over SaaS Rental',
-    description: 'We believe core business software is an asset, not a rental. You receive 100% intellectual property ownership with zero recurring seat fees.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Governed AI Over Black-Box Prompts',
-    description: 'We enforce deterministic validation boundaries and structured schemas so your autonomous systems never hallucinate or compromise compliance.',
-  },
-  {
-    icon: RefreshCw,
-    title: 'Interoperability Over Rip-and-Replace',
-    description: 'We build intelligent bridges to your existing databases, ERPs, and legacy APIs rather than forcing high-risk software migrations.',
-  },
-];
+export default async function AboutPage() {
+  const payload = await getPayloadClient();
+  const [about, siteSettings] = await Promise.all([
+    payload.findGlobal({ slug: 'aboutPage' }),
+    payload.findGlobal({ slug: 'siteSettings' }),
+  ]);
 
-export default function AboutPage() {
   return (
     <div className="space-y-24 md:space-y-36 pb-16">
       {/* 1. HERO */}
@@ -42,15 +32,15 @@ export default function AboutPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 space-y-12">
           <div className="max-w-4xl space-y-8">
             <Badge variant="accent" withDot>
-              About TechCentera
+              {about.hero.badge}
             </Badge>
 
             <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-ink leading-[1.06]">
-              Engineering Autonomous Systems You Actually Own.
+              {about.hero.heading}
             </h1>
 
             <p className="text-lg sm:text-xl text-ink-muted leading-relaxed prose-measure">
-              We help operations and technology leaders eliminate manual work through bespoke AI automation pipelines and custom enterprise software without recurring licensing extortion.
+              {about.hero.subheading}
             </p>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
@@ -81,18 +71,15 @@ export default function AboutPage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-5 space-y-4">
-            <Badge variant="default">Our Focus</Badge>
+            <Badge variant="default">{about.whoWeAre.badge}</Badge>
             <h2 className="text-3xl sm:text-4xl font-bold text-ink leading-tight">
-              Enterprise Software Built for Operational Leaders
+              {about.whoWeAre.heading}
             </h2>
           </div>
           <div className="lg:col-span-7 space-y-6 text-base sm:text-lg text-ink-muted leading-relaxed">
-            <p>
-              TechCentera was founded to solve a fundamental problem in enterprise technology: companies were trapped between rigid, overpriced SaaS subscriptions and fragile, unconstrained AI experiments.
-            </p>
-            <p>
-              We engineer mission-critical systems that integrate directly with your existing infrastructure. Our clients gain scalable automated capacity, complete data privacy, and the freedom of total software ownership.
-            </p>
+            {about.whoWeAre.paragraphs.map((p, idx) => (
+              <p key={idx}>{p.text}</p>
+            ))}
           </div>
         </div>
       </section>
@@ -106,8 +93,8 @@ export default function AboutPage() {
         />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {principles.map(p => {
-            const Icon = p.icon;
+          {about.principles.map(p => {
+            const Icon = getIcon(p.icon);
             return (
               <div
                 key={p.title}
@@ -128,13 +115,13 @@ export default function AboutPage() {
 
       {/* 4. STATS STRIP */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
-        <StatsStrip />
+        <StatsStrip stats={siteSettings.stats} />
       </section>
 
       {/* 5. CTA BAND */}
       <CTABand
-        title="Build Your Enterprise Automation Roadmap With Us"
-        description="Schedule an architectural review with our principal engineers to evaluate your workflows and systems."
+        title={about.cta?.title ?? undefined}
+        description={about.cta?.description ?? undefined}
       />
     </div>
   );

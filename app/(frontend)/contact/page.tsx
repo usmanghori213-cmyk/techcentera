@@ -3,6 +3,7 @@ import { Badge } from '@/ui/Badge';
 import { SectionHeading } from '@/components/sections/SectionHeading';
 import { ContactForm } from './ContactForm';
 import { Accordion } from '@/ui/Accordion';
+import { getPayloadClient } from '@/lib/payload';
 import { Mail, Phone, MapPin, Clock, ShieldCheck } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -11,22 +12,14 @@ export const metadata: Metadata = {
     'Schedule a technical consultation with TechCentera. Direct engineering response within 24 hours.',
 };
 
-const contactFaqs = [
-  {
-    question: 'How quickly will your team respond?',
-    answer: 'Our principal architects review and respond to every verified inquiry within 24 business hours.',
-  },
-  {
-    question: 'Do you execute non-disclosure agreements before review?',
-    answer: 'Yes. We provide standard mutual NDAs prior to analyzing any proprietary database schemas or workflows.',
-  },
-  {
-    question: 'Can we schedule a live technical discovery call directly?',
-    answer: 'Yes. After receiving your initial project overview, our team shares a direct engineering calendar booking link.',
-  },
-];
+export default async function ContactPage() {
+  const payload = await getPayloadClient();
+  const [contactPage, siteSettings] = await Promise.all([
+    payload.findGlobal({ slug: 'contactPage' }),
+    payload.findGlobal({ slug: 'siteSettings' }),
+  ]);
+  const phoneHref = `tel:${siteSettings.phone.replace(/[^\d+]/g, '')}`;
 
-export default function ContactPage() {
   return (
     <div className="space-y-20 md:space-y-28 pb-12">
       {/* 1. SHORT HERO */}
@@ -34,15 +27,15 @@ export default function ContactPage() {
         <div className="max-w-7xl mx-auto px-6 md:px-12">
           <div className="max-w-3xl space-y-6">
             <Badge variant="accent" withDot>
-              Technical Consultations
+              {contactPage.hero.badge}
             </Badge>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-ink leading-tight">
-              Talk Directly with Our Engineering Team.
+              {contactPage.hero.heading}
             </h1>
 
             <p className="text-base sm:text-lg text-ink-muted leading-relaxed prose-measure">
-              Review your legacy architecture, automation targets, and data models with our systems architects.
+              {contactPage.hero.subheading}
             </p>
           </div>
         </div>
@@ -63,12 +56,12 @@ export default function ContactPage() {
               <div className="flex items-center gap-3 text-accent">
                 <Clock className="h-5 w-5" />
                 <span className="text-sm font-bold font-mono uppercase tracking-wider">
-                  24-Hour SLA Promise
+                  {contactPage.responsePromise.badge}
                 </span>
               </div>
-              <h3 className="text-xl font-bold text-ink">Engineering-First Review</h3>
+              <h3 className="text-xl font-bold text-ink">{contactPage.responsePromise.title}</h3>
               <p className="text-sm text-ink-muted leading-relaxed">
-                Your request goes straight to technical leads, not high-pressure sales reps. We assess technical feasibility upfront.
+                {contactPage.responsePromise.description}
               </p>
             </div>
 
@@ -80,23 +73,25 @@ export default function ContactPage() {
                 <div className="flex items-start gap-3">
                   <MapPin className="h-4 w-4 text-accent shrink-0 mt-1" />
                   <div>
-                    <p className="font-semibold text-ink">Wilmington Headquarters</p>
-                    <p className="font-mono text-xs">625 Orange Street, Suite 231B</p>
-                    <p className="font-mono text-xs">Wilmington, DE 19801</p>
+                    <p className="font-semibold text-ink">{siteSettings.brandName} Headquarters</p>
+                    <p className="font-mono text-xs">{siteSettings.address.line1}</p>
+                    <p className="font-mono text-xs">
+                      {siteSettings.address.city}, {siteSettings.address.state} {siteSettings.address.zip}
+                    </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-3">
                   <Phone className="h-4 w-4 text-accent shrink-0" />
-                  <a href="tel:+17868273650" className="font-mono text-xs hover:text-accent transition-colors">
-                    +1 (786) 827-3650
+                  <a href={phoneHref} className="font-mono text-xs hover:text-accent transition-colors">
+                    {siteSettings.phone}
                   </a>
                 </div>
 
                 <div className="flex items-center gap-3">
                   <Mail className="h-4 w-4 text-accent shrink-0" />
-                  <a href="mailto:contact@techcentera.com" className="font-mono text-xs hover:text-accent transition-colors">
-                    contact@techcentera.com
+                  <a href={`mailto:${siteSettings.email}`} className="font-mono text-xs hover:text-accent transition-colors">
+                    {siteSettings.email}
                   </a>
                 </div>
               </div>
@@ -118,7 +113,7 @@ export default function ContactPage() {
         />
 
         <div className="w-full">
-          <Accordion items={contactFaqs} />
+          <Accordion items={contactPage.faqs} />
         </div>
       </section>
     </div>

@@ -1,8 +1,13 @@
 import { MetadataRoute } from 'next';
-import { getAllServices, getAllBlogPosts } from '@/lib/mdx';
+import { getPayloadClient } from '@/lib/payload';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://techcentera.com';
+  const payload = await getPayloadClient();
+  const [{ docs: services }, { docs: posts }] = await Promise.all([
+    payload.find({ collection: 'services', limit: 100 }),
+    payload.find({ collection: 'posts', limit: 100 }),
+  ]);
 
   const staticRoutes = [
     '',
@@ -19,16 +24,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: route === '' ? 1.0 : 0.8,
   }));
 
-  const serviceRoutes = getAllServices().map(s => ({
-    url: `${baseUrl}/services/${s.frontmatter.slug}`,
+  const serviceRoutes = services.map(s => ({
+    url: `${baseUrl}/services/${s.slug}`,
     lastModified: new Date(),
     changeFrequency: 'weekly' as const,
     priority: 0.9,
   }));
 
-  const blogRoutes = getAllBlogPosts().map(p => ({
-    url: `${baseUrl}/blog/${p.frontmatter.slug}`,
-    lastModified: new Date(p.frontmatter.date),
+  const blogRoutes = posts.map(p => ({
+    url: `${baseUrl}/blog/${p.slug}`,
+    lastModified: new Date(p.date),
     changeFrequency: 'monthly' as const,
     priority: 0.7,
   }));

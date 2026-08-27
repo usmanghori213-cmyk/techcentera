@@ -7,83 +7,18 @@ import { HeroBackgroundVideo } from '@/components/sections/HeroBackgroundVideo';
 import { ReviewsCarousel } from '@/components/sections/ReviewsCarousel';
 import { Accordion } from '@/ui/Accordion';
 import { CTABand } from '@/components/sections/CTABand';
-import { getAllServices } from '@/lib/mdx';
-import { ArrowRight, ShieldCheck, Database, Cpu, CheckCircle2 } from 'lucide-react';
+import { getPayloadClient } from '@/lib/payload';
+import { getIcon } from '@/lib/icons';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
 
-const homeFaqs = [
-  {
-    question: 'How does TechCentera prevent AI hallucinations in production workflows?',
-    answer:
-      'We enforce deterministic boundary checks, structured schema outputs, and multi-stage verification pipelines. Queries exceeding risk thresholds route directly to human operators.',
-  },
-  {
-    question: 'Who owns the intellectual property and codebase of custom systems?',
-    answer:
-      'You retain 100% ownership of all custom software, database schemas, and orchestration logic with zero recurring seat licensing or vendor lock-in.',
-  },
-  {
-    question: 'Can your automation pipelines connect to legacy on-premise ERPs?',
-    answer:
-      'Yes. We engineer resilient middleware connectors that interface safely with legacy SQL, AS400, SOAP endpoints, and custom databases.',
-  },
-  {
-    question: 'What is the typical timeline for an enterprise AI deployment?',
-    answer:
-      'Standard automated workflows and voice systems deploy within 3 to 4 weeks, including knowledge ingestion, compliance calibration, and operator onboarding.',
-  },
-  {
-    question: 'How do you handle data privacy and compliance standards?',
-    answer:
-      'All solutions deploy directly into your private cloud (AWS, GCP, Azure) with strict role-based access controls, automated PII redaction, and full audit logs.',
-  },
-];
-
-const differentiators = [
-  {
-    icon: ShieldCheck,
-    title: 'Governed AI Guardrails',
-    description:
-      'Deterministic verification rules guarantee error-free transactions and zero unconstrained model outputs.',
-  },
-  {
-    icon: Cpu,
-    title: '100% Code & IP Ownership',
-    description:
-      'No recurring per-seat software licensing fees or closed-ecosystem lock-in. You own every line of code.',
-  },
-  {
-    icon: Database,
-    title: 'Legacy System Interoperability',
-    description:
-      'Connect modern artificial intelligence agents to existing SQL, ERP, and CRM databases without rip-and-replace.',
-  },
-];
-
-const processSteps = [
-  {
-    step: '01',
-    title: 'System & Workflow Audit',
-    description: 'Map operational bottlenecks, existing data models, and high-impact automation targets.',
-  },
-  {
-    step: '02',
-    title: 'Bespoke Architecture Engineering',
-    description: 'Build validated schemas, deterministic agent pipelines, and high-velocity operator interfaces.',
-  },
-  {
-    step: '03',
-    title: 'Shadow Testing & Calibration',
-    description: 'Run parallel validation against historical workflows to verify precision and safety bounds.',
-  },
-  {
-    step: '04',
-    title: 'Production Handover & Autonomy',
-    description: 'Deploy into your cloud infrastructure with telemetry monitoring and complete documentation.',
-  },
-];
-
-export default function HomePage() {
-  const services = getAllServices();
+export default async function HomePage() {
+  const payload = await getPayloadClient();
+  const [home, siteSettings, { docs: services }, { docs: testimonials }] = await Promise.all([
+    payload.findGlobal({ slug: 'homePage' }),
+    payload.findGlobal({ slug: 'siteSettings' }),
+    payload.find({ collection: 'services', sort: 'order', limit: 100 }),
+    payload.find({ collection: 'testimonials', sort: 'order', limit: 100 }),
+  ]);
 
   return (
     <div className="space-y-24 md:space-y-32 pb-16">
@@ -97,26 +32,26 @@ export default function HomePage() {
           <div className="max-w-4xl mx-auto text-center space-y-8">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-accent/40 bg-accent/15 text-accent text-xs font-mono font-bold tracking-tight shadow-lg shadow-accent/10 backdrop-blur-md">
               <span className="h-2 w-2 rounded-full bg-accent animate-ping" />
-              <span>ENTERPRISE GOVERNED AI & CUSTOM SOFTWARE</span>
+              <span>{home.hero.badge}</span>
             </div>
 
             <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-ink leading-[1.06]">
-              Governed AI Automation & Custom Enterprise Software.
+              {home.hero.heading}
             </h1>
 
             <p className="text-base sm:text-xl text-ink-muted leading-relaxed max-w-3xl mx-auto">
-              We engineer bespoke conversational AI receptionists, autonomous workflow pipelines, and custom ERP systems for mid-market operations. Zero vendor lock-in. Full IP ownership.
+              {home.hero.subheading}
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
               <Link href="/contact" className="w-full sm:w-auto">
                 <Button variant="accent" size="lg" className="w-full sm:w-auto text-sm font-bold gap-2 shadow-xl shadow-accent/25" rightIcon={<ArrowRight className="h-4 w-4" />}>
-                  Book a Consultation
+                  {home.hero.primaryCta}
                 </Button>
               </Link>
               <Link href="/services" className="w-full sm:w-auto">
                 <Button variant="secondary" size="lg" className="w-full sm:w-auto text-sm font-semibold hover:border-white/30">
-                  Explore Live Systems
+                  {home.hero.secondaryCta}
                 </Button>
               </Link>
             </div>
@@ -139,7 +74,7 @@ export default function HomePage() {
 
       {/* 2. STATS SECTION */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
-        <StatsStrip />
+        <StatsStrip stats={siteSettings.stats} />
       </section>
 
       {/* 3. SERVICES SECTION */}
@@ -161,12 +96,13 @@ export default function HomePage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {services.map(s => (
             <ServiceCard
-              key={s.frontmatter.slug}
-              title={s.frontmatter.title}
-              slug={s.frontmatter.slug}
-              order={s.frontmatter.order}
-              shortDescription={s.frontmatter.shortDescription}
-              features={s.frontmatter.includedFeatures}
+              key={s.slug}
+              title={s.title}
+              slug={s.slug}
+              order={s.order}
+              shortDescription={s.shortDescription}
+              features={s.includedFeatures.map(f => f.feature)}
+              imageSrc={typeof s.heroImage === 'object' ? s.heroImage?.url ?? undefined : undefined}
             />
           ))}
         </div>
@@ -181,8 +117,8 @@ export default function HomePage() {
         />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {differentiators.map(item => {
-            const Icon = item.icon;
+          {home.differentiators.map(item => {
+            const Icon = getIcon(item.icon);
             return (
               <div
                 key={item.title}
@@ -210,7 +146,7 @@ export default function HomePage() {
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {processSteps.map(p => (
+          {home.processSteps.map(p => (
             <div
               key={p.step}
               className="relative rounded-2xl border border-border bg-surface-raised p-7 space-y-4 card-hover-effect hover:border-white/25"
@@ -228,7 +164,17 @@ export default function HomePage() {
       </section>
 
       {/* 6. REVIEWS CAROUSEL SECTION */}
-      <ReviewsCarousel />
+      <ReviewsCarousel
+        reviews={testimonials.map(t => ({
+          id: String(t.id),
+          quote: t.quote,
+          author: t.author,
+          role: t.role,
+          company: t.company,
+          initials: t.initials,
+          verifiedTag: t.verifiedTag,
+        }))}
+      />
 
       {/* 7. FULL-WIDTH FAQ SECTION */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 space-y-12">
@@ -239,12 +185,12 @@ export default function HomePage() {
         />
 
         <div className="w-full">
-          <Accordion items={homeFaqs} />
+          <Accordion items={home.faqs} />
         </div>
       </section>
 
       {/* 8. CTA BAND */}
-      <CTABand />
+      <CTABand title={home.cta?.title ?? undefined} description={home.cta?.description ?? undefined} />
     </div>
   );
 }

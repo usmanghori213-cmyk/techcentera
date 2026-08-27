@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { getServiceBySlug, getAllServices } from '@/lib/mdx';
+import { getPayloadClient } from '@/lib/payload';
 import { Button } from '@/ui/Button';
 import { Badge } from '@/ui/Badge';
 import { SectionHeading } from '@/components/sections/SectionHeading';
@@ -15,57 +15,55 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-const serviceImages: Record<string, string> = {
-  'ai-receptionist': '/images/ai-receptionist.jpg',
-  'ai-customer-support': '/images/ai-support.jpg',
-  'ai-workflow-automation': '/images/ai-workflow.jpg',
-  'custom-crm-erp': '/images/custom-crm-erp.jpg',
-};
+async function getServiceBySlug(slug: string) {
+  const payload = await getPayloadClient();
+  const { docs } = await payload.find({ collection: 'services', where: { slug: { equals: slug } }, limit: 1 });
+  return docs[0] ?? null;
+}
 
 export async function generateStaticParams() {
-  const services = getAllServices();
-  return services.map(s => ({
-    slug: s.frontmatter.slug,
-  }));
+  const payload = await getPayloadClient();
+  const { docs: services } = await payload.find({ collection: 'services', limit: 100 });
+  return services.map(s => ({ slug: s.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const service = getServiceBySlug(slug);
+  const service = await getServiceBySlug(slug);
   if (!service) return { title: 'Service Not Found' };
 
   return {
-    title: `${service.frontmatter.title} | TechCentera Enterprise Services`,
-    description: service.frontmatter.shortDescription,
+    title: `${service.title} | TechCentera Enterprise Services`,
+    description: service.shortDescription,
     openGraph: {
-      title: `${service.frontmatter.title} | TechCentera`,
-      description: service.frontmatter.shortDescription,
+      title: `${service.title} | TechCentera`,
+      description: service.shortDescription,
     },
   };
 }
 
 export default async function SingleServicePage({ params }: Props) {
   const { slug } = await params;
-  const service = getServiceBySlug(slug);
+  const service = await getServiceBySlug(slug);
   if (!service) notFound();
 
-  const allServices = getAllServices();
-  const otherServices = allServices.filter(s => s.frontmatter.slug !== slug);
+  const payload = await getPayloadClient();
+  const { docs: allServices } = await payload.find({ collection: 'services', sort: 'order', limit: 100 });
+  const otherServices = allServices.filter(s => s.slug !== slug);
 
-  const { frontmatter } = service;
-  const heroImg = serviceImages[slug] || '/images/hero-preview.jpg';
+  const heroImg = (typeof service.heroImage === 'object' ? service.heroImage?.url : undefined) || '/images/hero-preview.jpg';
 
   // JSON-LD Service schema
   const serviceSchema = {
     '@context': 'https://schema.org',
     '@type': 'Service',
-    name: frontmatter.title,
+    name: service.title,
     provider: {
       '@type': 'Organization',
       name: 'TechCentera',
       url: 'https://techcentera.com',
     },
-    description: frontmatter.shortDescription,
+    description: service.shortDescription,
     offers: {
       '@type': 'Offer',
       priceCurrency: 'USD',
@@ -92,16 +90,16 @@ export default async function SingleServicePage({ params }: Props) {
               </Link>
               <span className="text-ink-subtle">/</span>
               <Badge variant="accent" withDot>
-                {frontmatter.title}
+                {service.title}
               </Badge>
             </div>
 
             <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-ink leading-[1.08]">
-              {frontmatter.tagline}
+              {service.tagline}
             </h1>
 
             <p className="text-lg sm:text-xl text-ink-muted leading-relaxed prose-measure">
-              {frontmatter.shortDescription}
+              {service.shortDescription}
             </p>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
@@ -117,7 +115,7 @@ export default async function SingleServicePage({ params }: Props) {
           <div className="relative aspect-video w-full rounded-3xl overflow-hidden border border-border bg-surface-raised shadow-2xl shadow-accent/10">
             <Image
               src={heroImg}
-              alt={frontmatter.title}
+              alt={service.title}
               fill
               priority
               className="object-cover"
@@ -157,7 +155,7 @@ export default async function SingleServicePage({ params }: Props) {
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {frontmatter.includedFeatures.map((feat, idx) => (
+          {service.includedFeatures.map((feat, idx) => (
             <div
               key={idx}
               className="flex items-start gap-4 rounded-2xl border border-border bg-surface-raised p-6 card-hover-effect hover:border-accent/40"
@@ -166,7 +164,7 @@ export default async function SingleServicePage({ params }: Props) {
                 <CheckCircle2 className="h-4 w-4" />
               </div>
               <p className="text-sm font-medium text-ink leading-relaxed">
-                {feat}
+                {feat.feature}
               </p>
             </div>
           ))}
@@ -182,7 +180,7 @@ export default async function SingleServicePage({ params }: Props) {
         />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {frontmatter.outcomes.map((item, idx) => (
+          {service.outcomes.map((item, idx) => (
             <div
               key={idx}
               className="rounded-3xl border border-border bg-surface-raised p-8 space-y-3 card-hover-effect hover:border-accent/40"
@@ -208,7 +206,7 @@ export default async function SingleServicePage({ params }: Props) {
         />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {frontmatter.processSteps.map(p => (
+          {service.processSteps.map(p => (
             <div
               key={p.step}
               className="rounded-3xl border border-border bg-surface-raised p-8 space-y-4 card-hover-effect hover:border-accent/40"
@@ -234,11 +232,12 @@ export default async function SingleServicePage({ params }: Props) {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {otherServices.map(s => (
             <ServiceCard
-              key={s.frontmatter.slug}
-              title={s.frontmatter.title}
-              slug={s.frontmatter.slug}
-              order={s.frontmatter.order}
-              shortDescription={s.frontmatter.shortDescription}
+              key={s.slug}
+              title={s.title}
+              slug={s.slug}
+              order={s.order}
+              shortDescription={s.shortDescription}
+              imageSrc={typeof s.heroImage === 'object' ? s.heroImage?.url ?? undefined : undefined}
             />
           ))}
         </div>
@@ -248,16 +247,16 @@ export default async function SingleServicePage({ params }: Props) {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 space-y-12">
         <SectionHeading
           badge="Service FAQ"
-          title={`Frequently Asked Questions About ${frontmatter.title}`}
+          title={`Frequently Asked Questions About ${service.title}`}
         />
 
         <div className="w-full">
-          <Accordion items={frontmatter.faqs} />
+          <Accordion items={service.faqs} />
         </div>
       </section>
 
       <CTABand
-        title={`Deploy Your Custom ${frontmatter.title} Today`}
+        title={`Deploy Your Custom ${service.title} Today`}
         description="Connect with our lead architects to discuss requirements, data schemas, and deployment timelines."
       />
     </div>

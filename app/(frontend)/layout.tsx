@@ -3,7 +3,7 @@ import { Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
-import { ThemeProvider } from '@/components/layout/ThemeProvider';
+import { getPayloadClient } from '@/lib/payload';
 
 const inter = Inter({
   variable: '--font-inter',
@@ -58,35 +58,38 @@ export const metadata: Metadata = {
   },
 };
 
-const jsonLdOrg = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'TechCentera',
-  url: 'https://techcentera.com',
-  logo: 'https://techcentera.com/logo.png',
-  contactPoint: {
-    '@type': 'ContactPoint',
-    telephone: '+1-786-827-3650',
-    contactType: 'customer service',
-    email: 'contact@techcentera.com',
-    areaServed: 'US',
-    availableLanguage: 'English',
-  },
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: '625 Orange Street, Suite 231B',
-    addressLocality: 'Wilmington',
-    addressRegion: 'DE',
-    postalCode: '19801',
-    addressCountry: 'US',
-  },
-};
-
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const payload = await getPayloadClient();
+  const siteSettings = await payload.findGlobal({ slug: 'siteSettings' });
+
+  const jsonLdOrg = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: siteSettings.brandName,
+    url: 'https://techcentera.com',
+    logo: 'https://techcentera.com/logo.png',
+    contactPoint: {
+      '@type': 'ContactPoint',
+      telephone: siteSettings.phone,
+      contactType: 'customer service',
+      email: siteSettings.email,
+      areaServed: 'US',
+      availableLanguage: 'English',
+    },
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: siteSettings.address.line1,
+      addressLocality: siteSettings.address.city,
+      addressRegion: siteSettings.address.state,
+      postalCode: siteSettings.address.zip,
+      addressCountry: 'US',
+    },
+  };
+
   return (
     <html
       lang="en"
@@ -100,16 +103,28 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col bg-surface text-ink selection:bg-accent selection:text-white">
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
-          <a href="#main-content" className="skip-link">
-            Skip to main content
-          </a>
-          <Header />
-          <main id="main-content" className="flex-1 pt-20">
-            {children}
-          </main>
-          <Footer />
-        </ThemeProvider>
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
+        <Header
+          brandName={siteSettings.brandName}
+          brandInitials={siteSettings.brandInitials}
+          phone={siteSettings.phone}
+          email={siteSettings.email}
+          addressLine={`${siteSettings.address.line1.split(',')[0]}, ${siteSettings.address.city} ${siteSettings.address.state} ${siteSettings.address.zip}`}
+        />
+        <main id="main-content" className="flex-1 pt-20">
+          {children}
+        </main>
+        <Footer
+          brandName={siteSettings.brandName}
+          brandInitials={siteSettings.brandInitials}
+          footerDescription={siteSettings.footerDescription}
+          phone={siteSettings.phone}
+          email={siteSettings.email}
+          addressLine1={siteSettings.address.line1}
+          addressLine2={`${siteSettings.address.city}, ${siteSettings.address.state} ${siteSettings.address.zip}`}
+        />
       </body>
     </html>
   );
