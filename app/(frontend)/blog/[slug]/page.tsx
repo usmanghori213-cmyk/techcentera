@@ -48,7 +48,10 @@ export default async function BlogPostPage({ params }: Props) {
   if (!post) notFound();
 
   const payload = await getPayloadClient();
-  const { docs: allPosts } = await payload.find({ collection: 'posts', sort: '-date', limit: 100 });
+  const [{ docs: allPosts }, blogPage] = await Promise.all([
+    payload.find({ collection: 'posts', sort: '-date', limit: 100 }),
+    payload.findGlobal({ slug: 'blogPage' }),
+  ]);
   const relatedPosts = allPosts.filter(p => p.slug !== slug).slice(0, 3);
 
   const headings = extractHeadings(post.content);
@@ -87,7 +90,7 @@ export default async function BlogPostPage({ params }: Props) {
             className="inline-flex items-center gap-1.5 text-xs font-mono text-ink-muted hover:text-accent transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Publications
+            {blogPage.postBackLabel}
           </Link>
 
           <div className="flex items-center gap-3">
@@ -130,7 +133,7 @@ export default async function BlogPostPage({ params }: Props) {
           {/* Sticky TOC Sidebar */}
           <aside className="hidden lg:block lg:col-span-3 sticky top-28 space-y-4 rounded-2xl border border-border bg-surface-raised p-6">
             <p className="text-xs font-bold uppercase tracking-wider text-ink font-mono">
-              Table of Contents
+              {blogPage.postTocLabel}
             </p>
             <nav className="space-y-2 text-xs">
               {headings.map((h) => (
@@ -156,9 +159,9 @@ export default async function BlogPostPage({ params }: Props) {
               </div>
               <div className="space-y-1.5">
                 <h3 className="text-base font-bold text-ink">{post.author.name}</h3>
-                <p className="text-xs text-ink-subtle font-mono">{post.author.role} at TechCentera</p>
+                <p className="text-xs text-ink-subtle font-mono">{post.author.role}{blogPage.postAuthorSuffix}</p>
                 <p className="text-xs sm:text-sm text-ink-muted leading-relaxed pt-1">
-                  Specializing in governed enterprise AI systems, deterministic pipeline orchestration, and legacy ERP interoperability architectures.
+                  {post.author.bio}
                 </p>
               </div>
             </div>
@@ -170,8 +173,8 @@ export default async function BlogPostPage({ params }: Props) {
       {relatedPosts.length > 0 && (
         <section className="max-w-7xl mx-auto px-6 md:px-12 space-y-8 border-t border-border pt-16">
           <div className="space-y-2">
-            <Badge variant="accent">Continue Reading</Badge>
-            <h2 className="text-2xl sm:text-3xl font-bold text-ink">Related Publications</h2>
+            <Badge variant="accent">{blogPage.postContinueReadingBadge}</Badge>
+            <h2 className="text-2xl sm:text-3xl font-bold text-ink">{blogPage.postRelatedHeading}</h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -189,7 +192,7 @@ export default async function BlogPostPage({ params }: Props) {
                   {p.excerpt}
                 </p>
                 <div className="pt-2 text-xs text-accent font-semibold flex items-center gap-1">
-                  <span>Read Article</span>
+                  <span>{blogPage.postReadArticleLabel}</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </div>
               </Link>
@@ -200,8 +203,8 @@ export default async function BlogPostPage({ params }: Props) {
 
       {/* CTA BAND */}
       <CTABand
-        title="Transform Your Operations with Governed Architecture"
-        description="Book a technical discovery session to explore custom AI and software for your enterprise."
+        title={blogPage.postCta.title}
+        description={blogPage.postCta.description}
       />
     </div>
   );

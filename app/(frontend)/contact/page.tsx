@@ -67,13 +67,13 @@ export default async function ContactPage() {
 
             {/* Direct Contact Credentials */}
             <div className="rounded-3xl border border-border bg-surface-raised p-8 space-y-6">
-              <h3 className="text-lg font-bold text-ink">Office & Coordinates</h3>
+              <h3 className="text-lg font-bold text-ink">{contactPage.officeHeading}</h3>
 
               <div className="space-y-4 text-sm text-ink-muted">
                 <div className="flex items-start gap-3">
                   <MapPin className="h-4 w-4 text-accent shrink-0 mt-1" />
                   <div>
-                    <p className="font-semibold text-ink">{siteSettings.brandName} Headquarters</p>
+                    <p className="font-semibold text-ink">{siteSettings.brandName}{contactPage.headquartersSuffix}</p>
                     <p className="font-mono text-xs">{siteSettings.address.line1}</p>
                     <p className="font-mono text-xs">
                       {siteSettings.address.city}, {siteSettings.address.state} {siteSettings.address.zip}
@@ -98,7 +98,7 @@ export default async function ContactPage() {
 
               <div className="pt-4 border-t border-border flex items-center gap-2 text-xs text-ink-subtle">
                 <ShieldCheck className="h-4 w-4 text-accent" />
-                <span>Mutual NDAs executed upon request</span>
+                <span>{contactPage.ndaNoteText}</span>
               </div>
             </div>
           </div>
@@ -108,8 +108,8 @@ export default async function ContactPage() {
       {/* 3. COMPACT FAQ */}
       <section className="max-w-7xl mx-auto px-6 md:px-12 space-y-8">
         <SectionHeading
-          badge="Inquiry FAQ"
-          title="Common Consultation Questions"
+          badge={contactPage.faqHeading.badge}
+          title={contactPage.faqHeading.title}
         />
 
         <div className="w-full">

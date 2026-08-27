@@ -4,6 +4,7 @@ import './globals.css';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { getPayloadClient } from '@/lib/payload';
+import { resolveNavLinks, resolveNavItems } from '@/lib/navLinks';
 
 const inter = Inter({
   variable: '--font-inter',
@@ -64,7 +65,12 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const payload = await getPayloadClient();
-  const siteSettings = await payload.findGlobal({ slug: 'siteSettings' });
+  const [siteSettings, header, footer, { docs: services }] = await Promise.all([
+    payload.findGlobal({ slug: 'siteSettings' }),
+    payload.findGlobal({ slug: 'header', depth: 1 }),
+    payload.findGlobal({ slug: 'footer', depth: 1 }),
+    payload.find({ collection: 'services', sort: 'order', limit: 100 }),
+  ]);
 
   const jsonLdOrg = {
     '@context': 'https://schema.org',
@@ -104,7 +110,7 @@ export default async function RootLayout({
       </head>
       <body className="min-h-full flex flex-col bg-surface text-ink selection:bg-accent selection:text-white">
         <a href="#main-content" className="skip-link">
-          Skip to main content
+          {header.skipLinkLabel}
         </a>
         <Header
           brandName={siteSettings.brandName}
@@ -112,6 +118,16 @@ export default async function RootLayout({
           phone={siteSettings.phone}
           email={siteSettings.email}
           addressLine={`${siteSettings.address.line1.split(',')[0]}, ${siteSettings.address.city} ${siteSettings.address.state} ${siteSettings.address.zip}`}
+          services={services.map(s => ({ title: s.title, slug: s.slug, description: s.shortDescription }))}
+          navItems={resolveNavItems(header.navItems)}
+          servicesCountSuffix={header.servicesCountSuffix}
+          hubBadgeLabel={header.hubBadgeLabel}
+          hubTitle={header.hubTitle}
+          hubDescription={header.hubDescription}
+          ctaLabel={header.ctaLabel}
+          ctaLabelShort={header.ctaLabelShort}
+          openMenuLabel={header.openMenuLabel}
+          closeMenuLabel={header.closeMenuLabel}
         />
         <main id="main-content" className="flex-1 pt-20">
           {children}
@@ -124,6 +140,21 @@ export default async function RootLayout({
           email={siteSettings.email}
           addressLine1={siteSettings.address.line1}
           addressLine2={`${siteSettings.address.city}, ${siteSettings.address.state} ${siteSettings.address.zip}`}
+          services={services.map(s => ({ title: s.title, slug: s.slug }))}
+          extraPlatformLinks={resolveNavLinks(footer.extraPlatformLinks)}
+          extraCompanyLinks={resolveNavLinks(footer.extraCompanyLinks)}
+          platformHeading={footer.platformHeading}
+          servicesOverviewLabel={footer.servicesOverviewLabel}
+          companyHeading={footer.companyHeading}
+          aboutLabel={footer.aboutLabel}
+          blogLabel={footer.blogLabel}
+          contactLabel={footer.contactLabel}
+          privacyLabel={footer.privacyLabel}
+          termsLabel={footer.termsLabel}
+          copyrightText={footer.copyrightText}
+          bottomPrivacyLabel={footer.bottomPrivacyLabel}
+          bottomTermsLabel={footer.bottomTermsLabel}
+          bottomSecurityLabel={footer.bottomSecurityLabel}
         />
       </body>
     </html>

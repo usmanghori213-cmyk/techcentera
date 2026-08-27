@@ -81,7 +81,7 @@ Textarea.displayName = 'Textarea';
 export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;
   error?: string;
-  options: { label: string; value: string }[];
+  options: { label: string; value: string; disabled?: boolean }[];
 }
 
 export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
@@ -107,7 +107,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             {...props}
           >
             {options.map(opt => (
-              <option key={opt.value} value={opt.value} className="bg-surface-card text-ink py-1">
+              <option key={opt.value} value={opt.value} disabled={opt.disabled} className="bg-surface-card text-ink py-1">
                 {opt.label}
               </option>
             ))}

@@ -48,7 +48,11 @@ export default async function SingleServicePage({ params }: Props) {
   if (!service) notFound();
 
   const payload = await getPayloadClient();
-  const { docs: allServices } = await payload.find({ collection: 'services', sort: 'order', limit: 100 });
+  const [{ docs: allServices }, servicesPage, siteSettings] = await Promise.all([
+    payload.find({ collection: 'services', sort: 'order', limit: 100 }),
+    payload.findGlobal({ slug: 'servicesPage' }),
+    payload.findGlobal({ slug: 'siteSettings' }),
+  ]);
   const otherServices = allServices.filter(s => s.slug !== slug);
 
   const heroImg = (typeof service.heroImage === 'object' ? service.heroImage?.url : undefined) || '/images/hero-preview.jpg';
@@ -86,7 +90,7 @@ export default async function SingleServicePage({ params }: Props) {
           <div className="max-w-4xl space-y-6">
             <div className="flex items-center gap-3">
               <Link href="/services" className="text-xs font-mono text-ink-muted hover:text-accent transition-colors">
-                ← Back to Services Hub
+                {servicesPage.backToHubLabel}
               </Link>
               <span className="text-ink-subtle">/</span>
               <Badge variant="accent" withDot>
@@ -105,7 +109,7 @@ export default async function SingleServicePage({ params }: Props) {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
               <Link href="/contact">
                 <Button variant="accent" size="lg" className="w-full sm:w-auto text-sm font-bold gap-2 shadow-lg shadow-accent/25" rightIcon={<ArrowRight className="h-4 w-4" />}>
-                  Book a Consultation
+                  {siteSettings.defaultCtaLabel}
                 </Button>
               </Link>
             </div>
@@ -130,18 +134,14 @@ export default async function SingleServicePage({ params }: Props) {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-5 space-y-4">
-            <Badge variant="default">Architecture Overview</Badge>
+            <Badge variant="default">{servicesPage.detailIntro.badge}</Badge>
             <h2 className="text-3xl sm:text-4xl font-bold text-ink leading-tight">
-              Engineered for Mission-Critical Operational Flow
+              {servicesPage.detailIntro.heading}
             </h2>
           </div>
           <div className="lg:col-span-7 space-y-6 text-base sm:text-lg text-ink-muted leading-relaxed">
-            <p>
-              Traditional off-the-shelf software forces businesses to bend their operational models around rigid templates. We build custom-tailored systems that match your exact business logic, data models, and team roles.
-            </p>
-            <p>
-              Every deployment includes deterministic guardrails, real-time telemetry, and complete intellectual property ownership. You operate with absolute sovereignty and zero recurring license taxes.
-            </p>
+            <p>{servicesPage.detailIntro.paragraph1}</p>
+            <p>{servicesPage.detailIntro.paragraph2}</p>
           </div>
         </div>
       </section>
@@ -149,9 +149,9 @@ export default async function SingleServicePage({ params }: Props) {
       {/* 3. WHAT'S INCLUDED */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 space-y-12">
         <SectionHeading
-          badge="Scope & Features"
-          title="Everything Included in Your Dedicated Deployment"
-          description="Every component is custom-engineered, tested against your historical data, and transferred with complete source code."
+          badge={servicesPage.scopeHeading.badge}
+          title={servicesPage.scopeHeading.title}
+          description={servicesPage.scopeHeading.description ?? undefined}
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -174,9 +174,9 @@ export default async function SingleServicePage({ params }: Props) {
       {/* 4. OUTCOMES */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 space-y-12">
         <SectionHeading
-          badge="Measured Impact"
-          title="Performance Benchmarks Verified in Production"
-          description="Real outcomes delivered across customer workflows, data pipelines, and operational capacity."
+          badge={servicesPage.outcomesHeading.badge}
+          title={servicesPage.outcomesHeading.title}
+          description={servicesPage.outcomesHeading.description ?? undefined}
         />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -200,9 +200,9 @@ export default async function SingleServicePage({ params }: Props) {
       {/* 5. HOW IT WORKS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 space-y-12">
         <SectionHeading
-          badge="Implementation Stages"
-          title="Three Stages from Architecture to Autonomy"
-          description="Our structured delivery roadmap ensures seamless onboarding and rapid time to value."
+          badge={servicesPage.implementationHeading.badge}
+          title={servicesPage.implementationHeading.title}
+          description={servicesPage.implementationHeading.description ?? undefined}
         />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -224,9 +224,9 @@ export default async function SingleServicePage({ params }: Props) {
       {/* 6. OTHER 3 SERVICES CROSS-LINKS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 space-y-12">
         <SectionHeading
-          badge="Related Services"
-          title="Complementary Systems for Full Operational Coverage"
-          description="Explore our other core engineering disciplines to build an integrated automation architecture."
+          badge={servicesPage.relatedServicesHeading.badge}
+          title={servicesPage.relatedServicesHeading.title}
+          description={servicesPage.relatedServicesHeading.description ?? undefined}
         />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -246,7 +246,7 @@ export default async function SingleServicePage({ params }: Props) {
       {/* 7. FAQ & CTA BAND */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 space-y-12">
         <SectionHeading
-          badge="Service FAQ"
+          badge={servicesPage.detailFaqBadge}
           title={`Frequently Asked Questions About ${service.title}`}
         />
 
@@ -256,8 +256,8 @@ export default async function SingleServicePage({ params }: Props) {
       </section>
 
       <CTABand
-        title={`Deploy Your Custom ${service.title} Today`}
-        description="Connect with our lead architects to discuss requirements, data schemas, and deployment timelines."
+        title={servicesPage.detailCta.title.replace('{service}', service.title)}
+        description={servicesPage.detailCta.description.replace('{service}', service.title)}
       />
     </div>
   );

@@ -4,9 +4,10 @@ import { getPayloadClient } from '@/lib/payload';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://techcentera.com';
   const payload = await getPayloadClient();
-  const [{ docs: services }, { docs: posts }] = await Promise.all([
+  const [{ docs: services }, { docs: posts }, { docs: pages }] = await Promise.all([
     payload.find({ collection: 'services', limit: 100 }),
     payload.find({ collection: 'posts', limit: 100 }),
+    payload.find({ collection: 'pages', limit: 100 }),
   ]);
 
   const staticRoutes = [
@@ -38,5 +39,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...serviceRoutes, ...blogRoutes];
+  const pageRoutes = pages.map(p => ({
+    url: `${baseUrl}/${p.slug}`,
+    lastModified: new Date(p.updatedAt ?? Date.now()),
+    changeFrequency: 'monthly' as const,
+    priority: 0.6,
+  }));
+
+  return [...staticRoutes, ...serviceRoutes, ...blogRoutes, ...pageRoutes];
 }

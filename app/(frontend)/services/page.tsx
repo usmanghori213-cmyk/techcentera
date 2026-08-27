@@ -18,8 +18,9 @@ export const metadata: Metadata = {
 
 export default async function ServicesHubPage() {
   const payload = await getPayloadClient();
-  const [servicesPage, { docs: services }] = await Promise.all([
+  const [servicesPage, siteSettings, { docs: services }] = await Promise.all([
     payload.findGlobal({ slug: 'servicesPage' }),
+    payload.findGlobal({ slug: 'siteSettings' }),
     payload.find({ collection: 'services', sort: 'order', limit: 100 }),
   ]);
 
@@ -46,7 +47,7 @@ export default async function ServicesHubPage() {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
               <Link href="/contact">
                 <Button variant="accent" size="lg" className="w-full sm:w-auto text-sm font-bold gap-2 shadow-lg shadow-accent/20" rightIcon={<ArrowRight className="h-4 w-4" />}>
-                  Book a Consultation
+                  {siteSettings.defaultCtaLabel}
                 </Button>
               </Link>
             </div>
@@ -57,9 +58,9 @@ export default async function ServicesHubPage() {
       {/* 2. THE PROBLEM (3 Pain Points) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 space-y-12">
         <SectionHeading
-          badge="Operational Bottlenecks"
-          title="Why Standard SaaS and Raw Prompts Fail Modern Enterprises"
-          description="Growing mid-market organizations face increasing operational drag when relying on generic tools and manual workarounds."
+          badge={servicesPage.painPointsHeading.badge}
+          title={servicesPage.painPointsHeading.title}
+          description={servicesPage.painPointsHeading.description ?? undefined}
         />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -86,9 +87,9 @@ export default async function ServicesHubPage() {
       {/* 3. THE 4 SERVICES AS SUBSTANTIAL BEXON ROWS WITH IMAGES */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 space-y-12">
         <SectionHeading
-          badge="Core Services"
-          title="Specialized Systems Engineered for Measured Business Outcomes"
-          description="Explore our core service lines. Each system is custom-built, fully owned, and integrated directly into your existing infrastructure."
+          badge={servicesPage.servicesListHeading.badge}
+          title={servicesPage.servicesListHeading.title}
+          description={servicesPage.servicesListHeading.description ?? undefined}
         />
 
         <div className="space-y-8">
@@ -131,7 +132,7 @@ export default async function ServicesHubPage() {
 
                     <div className="pt-2 space-y-2 border-t border-border/60">
                       <p className="text-xs font-mono font-bold uppercase tracking-wider text-ink-subtle">
-                        Included Capabilities
+                        {servicesPage.includedCapabilitiesLabel}
                       </p>
                       <ul className="space-y-1.5 text-xs sm:text-sm text-ink-muted">
                         {service.includedFeatures.slice(0, 3).map((feat, idx) => (
@@ -148,12 +149,12 @@ export default async function ServicesHubPage() {
                   <div className="lg:col-span-3 flex flex-col justify-center items-start lg:items-end gap-3 border-t lg:border-t-0 lg:border-l border-border/60 pt-4 lg:pt-0 lg:pl-6">
                     <Link href={`/services/${service.slug}`} className="w-full">
                       <Button variant="accent" size="md" className="w-full text-xs font-bold gap-1.5 shadow-md shadow-accent/20" rightIcon={<ArrowUpRight className="h-4 w-4" />}>
-                        Explore Architecture
+                        {servicesPage.exploreArchitectureLabel}
                       </Button>
                     </Link>
                     <Link href="/contact" className="w-full">
                       <Button variant="outline" size="md" className="w-full text-xs">
-                        Request Quote
+                        {servicesPage.requestQuoteLabel}
                       </Button>
                     </Link>
                   </div>
@@ -167,9 +168,9 @@ export default async function ServicesHubPage() {
       {/* 4. WHAT'S INCLUDED: 4 CAPABILITY CARDS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 space-y-12">
         <SectionHeading
-          badge="Enterprise Standards"
-          title="Architectural Standards Included with Every Deployment"
-          description="Every system we build includes enterprise-grade security, low-latency performance, and comprehensive documentation."
+          badge={servicesPage.capabilitiesHeading.badge}
+          title={servicesPage.capabilitiesHeading.title}
+          description={servicesPage.capabilitiesHeading.description ?? undefined}
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -196,9 +197,9 @@ export default async function ServicesHubPage() {
       {/* 5. PROCESS SECTION */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 space-y-12">
         <SectionHeading
-          badge="Delivery Lifecycle"
-          title="From Schema Discovery to Production Autonomy"
-          description="A structured, rapid delivery model that keeps your team informed and in full control at every phase."
+          badge={servicesPage.processHeading.badge}
+          title={servicesPage.processHeading.title}
+          description={servicesPage.processHeading.description ?? undefined}
         />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -217,9 +218,9 @@ export default async function ServicesHubPage() {
       {/* 6. FAQ */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 space-y-12">
         <SectionHeading
-          badge="Services FAQ"
-          title="Common Questions About Implementation & Integration"
-          description="Understand our deployment timelines, data privacy architecture, and technical support frameworks."
+          badge={servicesPage.faqHeading.badge}
+          title={servicesPage.faqHeading.title}
+          description={servicesPage.faqHeading.description ?? undefined}
         />
 
         <div className="w-full">

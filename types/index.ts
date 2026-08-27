@@ -1,8 +1,4 @@
-export type {
-  ServiceFrontmatter,
-  BlogFrontmatter,
-  ContactFormData,
-} from '@/lib/schema';
+export type { ContactFormData } from '@/lib/schema';
 
 export interface NavItem {
   name: string;

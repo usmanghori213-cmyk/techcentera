@@ -46,7 +46,7 @@ export default async function AboutPage() {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
               <Link href="/contact">
                 <Button variant="accent" size="lg" className="w-full sm:w-auto text-sm font-bold gap-2 shadow-lg shadow-accent/25" rightIcon={<ArrowRight className="h-4 w-4" />}>
-                  Book a Consultation
+                  {siteSettings.defaultCtaLabel}
                 </Button>
               </Link>
             </div>
@@ -87,9 +87,9 @@ export default async function AboutPage() {
       {/* 3. HOW WE WORK */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 space-y-12">
         <SectionHeading
-          badge="Engineering Philosophy"
-          title="The Core Principles Guiding Our Architecture"
-          description="We build software designed to withstand heavy enterprise volume, regulatory scrutiny, and long-term organizational growth."
+          badge={about.principlesHeading.badge}
+          title={about.principlesHeading.title}
+          description={about.principlesHeading.description ?? undefined}
         />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">

@@ -58,15 +58,11 @@ export default async function HomePage() {
 
             {/* Credential highlights strip */}
             <div className="pt-6 flex flex-wrap items-center justify-center gap-6 text-xs font-mono text-ink-muted border-t border-border/50 max-w-2xl mx-auto">
-              <span className="flex items-center gap-1.5 text-ink">
-                <CheckCircle2 className="h-3.5 w-3.5 text-accent" /> Zero Vendor Lock-In
-              </span>
-              <span className="flex items-center gap-1.5 text-ink">
-                <CheckCircle2 className="h-3.5 w-3.5 text-accent" /> 100% Code Ownership
-              </span>
-              <span className="flex items-center gap-1.5 text-ink">
-                <CheckCircle2 className="h-3.5 w-3.5 text-accent" /> Sub-500ms Execution
-              </span>
+              {home.heroCredentials.map((c, idx) => (
+                <span key={idx} className="flex items-center gap-1.5 text-ink">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-accent" /> {c.label}
+                </span>
+              ))}
             </div>
           </div>
         </div>
@@ -81,13 +77,13 @@ export default async function HomePage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 space-y-12">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <SectionHeading
-            badge="Capabilities"
-            title="Purpose-Built Engineering Across Your Core Operations"
-            description="Replace disjointed SaaS subscriptions with integrated agentic infrastructure tailored to your exact operational workflows."
+            badge={home.servicesHeading.badge}
+            title={home.servicesHeading.title}
+            description={home.servicesHeading.description ?? undefined}
           />
           <Link href="/services" className="shrink-0">
             <Button variant="outline" size="md" className="gap-2 font-semibold">
-              <span>View All Services</span>
+              <span>{home.viewAllServicesLabel}</span>
 
             </Button>
           </Link>
@@ -111,9 +107,9 @@ export default async function HomePage() {
       {/* 4. WHY US / DIFFERENTIATORS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 space-y-12">
         <SectionHeading
-          badge="Why TechCentera"
-          title="Engineered for Autonomy, Precision, and Permanent Ownership"
-          description="We reject disposable prompt wrappers. We build resilient software infrastructure that scales your operational capacity without recurring software debt."
+          badge={home.differentiatorsHeading.badge}
+          title={home.differentiatorsHeading.title}
+          description={home.differentiatorsHeading.description ?? undefined}
         />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -140,9 +136,9 @@ export default async function HomePage() {
       {/* 5. PROCESS SECTION */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 space-y-12">
         <SectionHeading
-          badge="Execution Methodology"
-          title="A Disciplined Four-Stage Engineering Lifecycle"
-          description="From initial schema audit to sovereign cloud deployment, our process ensures zero downtime and rapid return on investment."
+          badge={home.processHeading.badge}
+          title={home.processHeading.title}
+          description={home.processHeading.description ?? undefined}
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -179,9 +175,9 @@ export default async function HomePage() {
       {/* 7. FULL-WIDTH FAQ SECTION */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 space-y-12">
         <SectionHeading
-          badge="Frequently Asked Questions"
-          title="Clear Answers on Architecture, Security, and Governance"
-          description="Everything you need to evaluate our engineering approach, deployment parameters, and data sovereignty safeguards."
+          badge={home.faqHeading.badge}
+          title={home.faqHeading.title}
+          description={home.faqHeading.description ?? undefined}
         />
 
         <div className="w-full">

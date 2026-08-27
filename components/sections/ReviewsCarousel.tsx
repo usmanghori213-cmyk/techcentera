@@ -14,50 +14,11 @@ export interface ReviewItem {
   verifiedTag: string;
 }
 
-const enterpriseReviews: ReviewItem[] = [
-  {
-    id: 'rev-1',
-    quote:
-      'TechCentera replaced our fragile patchwork of third-party automation tools with a custom, governed pipeline. We cut repetitive intake time by 70% while retaining total control over our customer data.',
-    author: 'Robert Keller',
-    role: 'VP of Operations',
-    company: 'Logistics & Supply Network',
-    initials: 'RK',
-    verifiedTag: 'Verified Enterprise Deployment',
-  },
-  {
-    id: 'rev-2',
-    quote:
-      'Their deterministic guardrails were the only AI architecture that satisfied our strict compliance officers. Zero hallucination risk, sub-second execution, and 100% intellectual property ownership.',
-    author: 'Elena Rostova',
-    role: 'Chief Technology Officer',
-    company: 'FinServe Global',
-    initials: 'ER',
-    verifiedTag: 'Financial Services Deployment',
-  },
-  {
-    id: 'rev-3',
-    quote:
-      'The custom AI voice receptionist handles over 1,400 inbound intake calls daily without a single drop or routing misclassification. It has transformed our front-office capacity completely.',
-    author: 'Marcus Vance',
-    role: 'Head of Digital Transformation',
-    company: 'Apex HealthTech',
-    initials: 'MV',
-    verifiedTag: 'HealthTech Voice Intake',
-  },
-  {
-    id: 'rev-4',
-    quote:
-      'We saved over $180,000 in annual recurring SaaS seat licenses by migrating to TechCentera’s custom ERP workflows. The ROI was fully realized within the first 4 months of deployment.',
-    author: 'David Sterling',
-    role: 'Director of Systems Architecture',
-    company: 'Omnia Commerce Group',
-    initials: 'DS',
-    verifiedTag: 'Custom ERP & Data Sync',
-  },
-];
+export interface ReviewsCarouselProps {
+  reviews: ReviewItem[];
+}
 
-export function ReviewsCarousel() {
+export function ReviewsCarousel({ reviews: enterpriseReviews }: ReviewsCarouselProps) {
   const [currentIndex, setCurrentIndex] = React.useState(0);
 
   const totalReviews = enterpriseReviews.length;

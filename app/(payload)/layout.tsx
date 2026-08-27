@@ -1,5 +1,7 @@
 import config from '@/payload.config';
 import '@payloadcms/next/css';
+// Must come after Payload's stylesheet so our token overrides apply.
+import './custom.css';
 import type { ServerFunctionClient } from 'payload';
 import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts';
 import React from 'react';

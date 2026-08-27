@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { ChevronDown } from 'lucide-react';
 
 export interface AccordionItemData {
-  id?: string;
+  id?: string | null;
   question: string;
   answer: string;
 }

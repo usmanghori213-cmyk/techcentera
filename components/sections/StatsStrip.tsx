@@ -7,30 +7,12 @@ export interface StatItem {
   subtext: string;
 }
 
-const defaultStats: StatItem[] = [
-  {
-    value: '99.9%',
-    label: 'Platform Reliability',
-    subtext: 'Continuous enterprise pipeline execution and uptime.',
-  },
-  {
-    value: '45k+',
-    label: 'Daily Automations',
-    subtext: 'Autonomous transactions and customer interactions resolved.',
-  },
-  {
-    value: '< 1.8s',
-    label: 'Median Latency',
-    subtext: 'Zero-lag event processing across voice and API pipelines.',
-  },
-];
-
 export interface StatsStripProps {
-  stats?: StatItem[];
+  stats: StatItem[];
   className?: string;
 }
 
-export function StatsStrip({ stats = defaultStats, className }: StatsStripProps) {
+export function StatsStrip({ stats, className }: StatsStripProps) {
   return (
     <div
       className={cn(

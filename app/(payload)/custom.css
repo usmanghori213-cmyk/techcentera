@@ -1,0 +1,448 @@
+/* ==========================================================================
+   CMS admin theme — token layer
+   --------------------------------------------------------------------------
+   Payload ships its own light/dark system (html[data-theme=...]) plus a
+   0–1000 greyscale "elevation" ramp that every component reads from. Rather
+   than building a parallel theme, this file:
+
+     1. declares the design tokens (--cms-*) for both themes, and
+     2. remaps Payload's variables onto them, so the whole admin re-themes
+        coherently without touching a single vendor component.
+
+   Payload's stylesheet is wrapped in `@layer payload-default`. Unlayered CSS
+   (this file) always beats layered CSS regardless of specificity, so nothing
+   here needs `!important`.
+   ========================================================================== */
+
+/* ---------- LIGHT (default) ---------- */
+:root,
+html[data-theme='light'] {
+  color-scheme: light;
+
+  --cms-bg-canvas: #f4f5f1;
+  --cms-bg-surface: #ffffff;
+  --cms-bg-surface-2: #f6f7f9;
+  --cms-bg-surface-3: #eceef1;
+
+  --cms-border: rgba(16, 18, 20, 0.1);
+  --cms-border-strong: rgba(16, 18, 20, 0.18);
+
+  --cms-text-primary: #14161a;
+  --cms-text-secondary: #5a616b;
+  /* Spec value #8A9099 measured 3.22:1 on white and 2.94:1 on the canvas —
+     below AA (4.5:1) and below even the 3:1 large-text floor. Darkened along
+     the same hue to 5.27:1 on white, 4.54:1 on the worst surface. Fixed at the token, per §6. */
+  --cms-text-muted: #686c73;
+
+  --cms-accent: #2f6bf0;
+  --cms-accent-hover: #1f57d6;
+  --cms-accent-fg: #ffffff;
+  --cms-accent-soft: rgba(47, 107, 240, 0.1);
+
+  --cms-quote-accent: #d48806;
+  --cms-danger: #d32f2f;
+
+  --cms-shadow-card: 0 1px 2px rgba(16, 18, 20, 0.06);
+  --cms-shadow-pop: 0 8px 24px rgba(16, 18, 20, 0.1);
+
+  /* Syntax highlighting — light needs darker hues to hold contrast on white */
+  --cms-code-tag: #c2382f;
+  --cms-code-attr: #2c5fc4;
+  --cms-code-value: #8b44c7;
+  --cms-code-text: #5a616b;
+
+  /* Workspace tile tints — weaker in light so they don't wash out */
+  --cms-tint-strength: 14%;
+
+  /* Solid step values backing the translucent borders above, for places
+     where Payload uses the border token as a fill rather than a stroke. */
+  --cms-step-150: #e2e5e9;
+  --cms-step-200: #d5d9de;
+  --cms-step-250: #c7ccd3;
+  --cms-step-300: #b4bac2;
+  --cms-step-350: #a2a9b2;
+  --cms-step-400: #8a9099;
+  --cms-step-450: #7c838c;
+  --cms-step-500: #6e757f;
+  --cms-step-550: #646b75;
+  --cms-step-600: #5a616b;
+  --cms-step-650: #4e545d;
+  --cms-step-700: #3f454d;
+  --cms-step-750: #2f343b;
+  --cms-step-850: #101216;
+  --cms-step-900: #0c0e11;
+  --cms-step-950: #08090a;
+  --cms-step-1000: #000000;
+}
+
+/* ---------- DARK ---------- */
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  --cms-bg-canvas: #08090a;
+  --cms-bg-surface: #0e0f11;
+  --cms-bg-surface-2: #141619;
+  --cms-bg-surface-3: #1a1d21;
+
+  --cms-border: rgba(255, 255, 255, 0.07);
+  --cms-border-strong: rgba(255, 255, 255, 0.12);
+
+  --cms-text-primary: #f2f4f6;
+  --cms-text-secondary: #9ba1aa;
+  /* Spec value #666C75 measured 3.62:1 on the dark surface — below AA.
+     Lightened along the same hue to 5.14:1 on surface, 4.53:1 on the worst surface. */
+  --cms-text-muted: #7d8590;
+
+  --cms-accent: #2f6bf0;
+  --cms-accent-hover: #4680f5;
+  --cms-accent-fg: #ffffff;
+  --cms-accent-soft: rgba(47, 107, 240, 0.14);
+
+  --cms-quote-accent: #e9a23b;
+  --cms-danger: #e5484d;
+
+  --cms-shadow-card: none;
+  --cms-shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.45);
+
+  --cms-code-tag: #e06c5f;
+  --cms-code-attr: #7ea6f5;
+  --cms-code-value: #c99bf0;
+  --cms-code-text: #9ba1aa;
+
+  --cms-tint-strength: 22%;
+
+  --cms-step-150: #23262b;
+  --cms-step-200: #2b2f35;
+  --cms-step-250: #343941;
+  --cms-step-300: #3e444c;
+  --cms-step-350: #4a5058;
+  --cms-step-400: #565c65;
+  --cms-step-450: #5e646d;
+  --cms-step-500: #666c75;
+  --cms-step-550: #737a83;
+  --cms-step-600: #838a93;
+  --cms-step-650: #9ba1aa;
+  --cms-step-700: #aeb4bc;
+  --cms-step-750: #c0c6cd;
+  --cms-step-850: #f5f7f9;
+  --cms-step-900: #fafbfc;
+  --cms-step-950: #fdfdfe;
+  --cms-step-1000: #ffffff;
+}
+
+/* ==========================================================================
+   Bridge: map the tokens above onto Payload's variables.
+   Payload's elevation ramp runs 0 (surface) → 1000 (max contrast), and is
+   inverted for dark mode by the vendor. Because we define both themes
+   explicitly here, each theme gets the correct direction.
+   ========================================================================== */
+:root,
+html[data-theme='light'],
+html[data-theme='dark'] {
+  /* Canvas is deliberately separate from elevation-0 so cards read as raised
+     in light and as lifted-out-of-black in dark. */
+  --theme-bg: var(--cms-bg-canvas);
+  --theme-text: var(--cms-text-primary);
+  --theme-input-bg: var(--cms-bg-surface-2);
+  --theme-border-color: var(--cms-border);
+
+  --theme-elevation-0: var(--cms-bg-surface);
+  --theme-elevation-50: var(--cms-bg-surface-2);
+  --theme-elevation-100: var(--cms-bg-surface-3);
+  --theme-elevation-150: var(--cms-step-150);
+  --theme-elevation-200: var(--cms-step-200);
+  --theme-elevation-250: var(--cms-step-250);
+  --theme-elevation-300: var(--cms-step-300);
+  --theme-elevation-350: var(--cms-step-350);
+  --theme-elevation-400: var(--cms-step-400);
+  --theme-elevation-450: var(--cms-step-450);
+  --theme-elevation-500: var(--cms-step-500);
+  --theme-elevation-550: var(--cms-step-550);
+  --theme-elevation-600: var(--cms-step-600);
+  --theme-elevation-650: var(--cms-step-650);
+  --theme-elevation-700: var(--cms-step-700);
+  --theme-elevation-750: var(--cms-step-750);
+  --theme-elevation-800: var(--cms-text-primary);
+  --theme-elevation-850: var(--cms-step-850);
+  --theme-elevation-900: var(--cms-step-900);
+  --theme-elevation-950: var(--cms-step-950);
+  --theme-elevation-1000: var(--cms-step-1000);
+
+  /* Vendor typo in Payload's own stylesheet ("elvation"), kept in sync so the
+     components that reference it don't fall back to an undefined value. */
+  --theme-elvation-400: var(--cms-step-400);
+}
+
+/* ==========================================================================
+   Base styles
+   ========================================================================== */
+body {
+  background-color: var(--cms-bg-canvas);
+  color: var(--cms-text-primary);
+}
+
+/* Theme-flip transition. Suppressed on first paint via .no-transitions
+   (added to <html> and removed on the next frame) so the page never
+   visibly animates on load. */
+body,
+.template-default,
+.nav,
+.doc-header,
+.card,
+input,
+textarea,
+select,
+button {
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    fill 200ms ease;
+}
+
+html.no-transitions,
+html.no-transitions * {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .template-default,
+  .nav,
+  .doc-header,
+  .card,
+  input,
+  textarea,
+  select,
+  button {
+    transition: none;
+  }
+}
+
+/* Focus ring — never remove outlines, per the quality bar. */
+:focus-visible {
+  outline: 2px solid var(--cms-accent);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Component layer
+   Payload's default dark palette is already near-black, so the token remap
+   alone reads as almost no change in dark mode. These rules carry the visible
+   identity: the electric-blue accent, soft radii, 1px borders and inset
+   surfaces. Colour comes only from tokens — no hex values below this line.
+   ========================================================================== */
+
+/* ---- Radii scale ---- */
+:root,
+html[data-theme='light'],
+html[data-theme='dark'] {
+  --cms-radius-card: 14px;
+  --cms-radius-control: 10px;
+}
+
+/* ---- Buttons ---- */
+.btn {
+  border-radius: var(--cms-radius-control);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.btn--style-primary .btn__content,
+.btn--style-primary {
+  --bg-color: var(--cms-accent);
+  --color: var(--cms-accent-fg);
+  --hover-bg: var(--cms-accent-hover);
+  --box-shadow: none;
+}
+
+.btn--style-primary:not(.btn--disabled):hover {
+  --bg-color: var(--cms-accent-hover);
+  --color: var(--cms-accent-fg);
+}
+
+.btn--style-secondary {
+  --bg-color: var(--cms-bg-surface-2);
+  --color: var(--cms-text-primary);
+  --box-shadow: inset 0 0 0 1px var(--cms-border);
+}
+
+.btn--style-secondary:not(.btn--disabled):hover {
+  --bg-color: var(--cms-bg-surface-3);
+  --box-shadow: inset 0 0 0 1px var(--cms-border-strong);
+}
+
+/* ---- Form controls ---- */
+.field-type input[type='text'],
+.field-type input[type='email'],
+.field-type input[type='password'],
+.field-type input[type='number'],
+.field-type input[type='search'],
+.field-type textarea,
+.field-type select,
+input.date-time-picker__input {
+  background-color: var(--cms-bg-surface-2);
+  border: 1px solid var(--cms-border);
+  border-radius: var(--cms-radius-control);
+  color: var(--cms-text-primary);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.field-type input[type='text']:hover,
+.field-type input[type='email']:hover,
+.field-type textarea:hover,
+.field-type select:hover {
+  border-color: var(--cms-border-strong);
+}
+
+.field-type input[type='text']:focus,
+.field-type input[type='email']:focus,
+.field-type input[type='password']:focus,
+.field-type textarea:focus,
+.field-type select:focus {
+  border-color: var(--cms-accent);
+  background-color: var(--cms-bg-surface);
+  outline: none;
+}
+
+::placeholder {
+  color: var(--cms-text-muted);
+}
+
+/* react-select (relationship / select fields) */
+.rs__control {
+  background-color: var(--cms-bg-surface-2);
+  border: 1px solid var(--cms-border);
+  border-radius: var(--cms-radius-control);
+}
+
+.rs__control:hover {
+  border-color: var(--cms-border-strong);
+}
+
+.rs__control--is-focused {
+  border-color: var(--cms-accent);
+}
+
+.rs__menu {
+  background-color: var(--cms-bg-surface);
+  border: 1px solid var(--cms-border);
+  border-radius: var(--cms-radius-control);
+  box-shadow: var(--cms-shadow-pop);
+}
+
+/* ---- Surfaces: cards, collapsibles, grouped fields ---- */
+.card,
+.collapsible,
+.field-type.array-field .array-field__draggable-rows,
+.field-type.blocks-field .blocks-field__rows,
+.field-type.group-field,
+.field-type.collapsible-field {
+  background-color: var(--cms-bg-surface);
+  border: 1px solid var(--cms-border);
+  border-radius: var(--cms-radius-card);
+  box-shadow: var(--cms-shadow-card);
+}
+
+.card:hover,
+.collapsible:hover {
+  border-color: var(--cms-border-strong);
+}
+
+.collapsible__toggle,
+.collapsible__header {
+  border-radius: var(--cms-radius-card) var(--cms-radius-card) 0 0;
+}
+
+/* ---- Sidebar nav ---- */
+.nav {
+  background-color: var(--cms-bg-surface);
+  border-right: 1px solid var(--cms-border);
+}
+
+.nav a {
+  border-radius: var(--cms-radius-control);
+  color: var(--cms-text-secondary);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.nav a:hover {
+  background-color: var(--cms-bg-surface-3);
+  color: var(--cms-text-primary);
+}
+
+.nav a.active,
+.nav a[aria-current='page'] {
+  background-color: var(--cms-accent);
+  color: var(--cms-accent-fg);
+}
+
+.nav-group__toggle {
+  color: var(--cms-text-primary);
+  font-weight: 600;
+}
+
+/* ---- Popovers / dropdowns ---- */
+.popup__content {
+  background-color: var(--cms-bg-surface);
+  border: 1px solid var(--cms-border);
+  border-radius: var(--cms-radius-card);
+  box-shadow: var(--cms-shadow-pop);
+}
+
+/* ---- Pills / badges ---- */
+.pill {
+  border-radius: var(--cms-radius-control);
+  background-color: var(--cms-bg-surface-2);
+  color: var(--cms-text-secondary);
+}
+
+/* ---- Code blocks ---- */
+.code-editor,
+pre,
+code {
+  background-color: var(--cms-bg-surface-2);
+  border-radius: var(--cms-radius-control);
+  color: var(--cms-code-text);
+}
+
+/* ---- Tables / list rows ---- */
+.table tbody tr {
+  border-bottom: 1px solid var(--cms-border);
+}
+
+.table tbody tr:hover {
+  background-color: var(--cms-bg-surface-2);
+}
+
+/* Thin themed scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--cms-border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--cms-border-strong);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--cms-text-muted);
+}

@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(powershell -NoProfile -Command \"Get-Process node -ErrorAction SilentlyContinue | Select-Object Id, StartTime\")",
+      "Bash(npx payload *)",
+      "Bash(npm run *)",
+      "Bash(curl -s -o /tmp/admin.html -w \"%{http_code}\\\\n\" http://localhost:3005/admin)",
+      "Bash(node -e ' *)",
+      "Bash(xargs -I{} sh -c 'echo ==={}===; cat {}')",
+      "Bash(xargs grep -l \"This field is required\\\\|editorState is empty\\\\|isEmpty\")",
+      "Bash(npx tsc *)",
+      "Bash(npm uninstall *)"
+    ]
+  }
+}

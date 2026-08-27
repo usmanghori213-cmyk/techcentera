@@ -7,8 +7,11 @@ import { Input, Textarea, Select } from '@/ui/FormInputs';
 import { Button } from '@/ui/Button';
 import { CheckCircle, AlertCircle, Send } from 'lucide-react';
 
+// The first row of each list is a non-submittable prompt. It must carry an empty
+// value: giving it a real value (as it previously did) meant an untouched
+// dropdown silently submitted that value as if the user had chosen it.
 const serviceOptions = [
-  { label: 'Select a service of interest...', value: 'something-else' },
+  { label: 'Select a service of interest...', value: '', disabled: true },
   { label: 'AI Receptionist (Voice & Intake)', value: 'ai-receptionist' },
   { label: 'AI Customer Support (Tier-1 Triage)', value: 'ai-customer-support' },
   { label: 'AI Workflow Automation (Data Sync)', value: 'ai-workflow-automation' },
@@ -17,7 +20,7 @@ const serviceOptions = [
 ];
 
 const budgetOptions = [
-  { label: 'Select estimated budget range...', value: '25k-50k' },
+  { label: 'Select estimated budget range...', value: '', disabled: true },
   { label: '$10,000 – $25,000', value: '10k-25k' },
   { label: '$25,000 – $50,000', value: '25k-50k' },
   { label: '$50,000 – $100,000', value: '50k-100k' },
@@ -97,6 +100,8 @@ export function ContactForm() {
           label="Estimated Budget"
           name="budget"
           options={budgetOptions}
+          defaultValue=""
+          required
           error={state?.errors?.budget?.[0]}
         />
       </div>
@@ -105,6 +110,8 @@ export function ContactForm() {
         label="Service of Interest"
         name="service"
         options={serviceOptions}
+        defaultValue=""
+        required
         error={state?.errors?.service?.[0]}
       />
 
